@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>65 दिन में पैसे डबल करने का प्रोजेक्ट</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* पॉपअप स्टाइल */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .popup-content {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 90%;
+            animation: popIn 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #ffd700;
+        }
+        
+        .popup-content::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, #1a2a6c, #b21f1f, #fdbb2d);
+            z-index: -1;
+            animation: rainbowBorder 3s linear infinite;
+            border-radius: 25px;
+        }
+        
+        .popup-title {
+            font-size: 3rem;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+            animation: bounce 2s infinite;
+        }
+        
+        .popup-subtitle {
+            font-size: 1.8rem;
+            color: #ffd700;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .popup-message {
+            font-size: 1.3rem;
+            color: white;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        
+        .popup-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .invest-now-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        .invest-now-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            animation: none;
+        }
+        
+        .close-popup {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .close-popup:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* आतिशबाजी स्टाइल */
+        .firework {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        /* एनिमेशन */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes rainbowBorder {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+        
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 176, 155, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(0, 176, 155, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 176, 155, 0); }
+        }
+        
+        header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .forex-badge {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 10px 0;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .trading-badge {
+            background: linear-gradient(45deg, #1a2a6c, #fdbb2d);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 10px 0;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        h2 {
+            color: #1a2a6c;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #fdbb2d;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .highlight {
+            background-color: #fff9e6;
+            padding: 15px;
+            border-left: 5px solid #fdbb2d;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .investment-options {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        
+        .option {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-top: 5px solid #1a2a6c;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+        
+        .option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .option.selected {
+            border-top: 5px solid #fdbb2d;
+            background-color: #fff9e6;
+        }
+        
+        .option h3 {
+            color: #1a2a6c;
+            margin-bottom: 15px;
+        }
+        
+        .option .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #b21f1f;
+            margin: 10px 0;
+        }
+        
+        .invest-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+            animation: pulse 2s infinite;
+        }
+        
+        .invest-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: none;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid #1a2a6c;
+        }
+        
+        .calculator-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            border-color: #1a2a6c;
+            outline: none;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .result-value {
+            font-weight: bold;
+            color: #b21f1f;
+            font-size: 1.1rem;
+        }
+        
+        .chart-container {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+        }
+        
+        .chart-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .future-project {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .future-project h2 {
+            color: white;
+            border-bottom: 2px solid #fdbb2d;
+        }
+        
+        .coming-soon {
+            font-size: 2rem;
+            color: #ffd700;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+        
+        .contact-section {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin-top: 30px;
+            border-radius: 10px;
+        }
+        
+        .contact-section h2 {
+            color: white;
+            border-bottom: 2px solid #fdbb2d;
+        }
+        
+        .contact-info {
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+        
+        .disclaimer {
+            background-color: #ffe6e6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            border-left: 5px solid #b21f1f;
+        }
+        
+        .disclaimer h3 {
+            color: #b21f1f;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #1a2a6c;
+            color: white;
+            margin-top: 30px;
+        }
+        
+        /* नया रजिस्ट्रेशन स्टाइल */
+        .registration-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid #1a2a6c;
+        }
+        
+        .registration-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #1a2a6c;
+            outline: none;
+        }
+        
+        .register-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .register-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .registrations-list {
+            margin-top: 30px;
+        }
+        
+        .registration-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .registration-table th {
+            background-color: #1a2a6c;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        
+        .registration-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .registration-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .registration-table tr:hover {
+            background-color: #f1f3f5;
+            cursor: pointer;
+        }
+        
+        .registration-details {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .detail-value {
+            color: #b21f1f;
+        }
+        
+        .account-section {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .account-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .account-table th {
+            background-color: #1a2a6c;
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        
+        .account-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .account-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .positive {
+            color: green;
+            font-weight: bold;
+        }
+        
+        .negative {
+            color: red;
+            font-weight: bold;
+        }
+        
+        .date-info {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff9e6;
+            border-radius: 8px;
+            border-left: 4px solid #fdbb2d;
+        }
+        
+        .date-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+        
+        /* लेजर स्टाइल */
+        .ledger-section {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .ledger-table th {
+            background-color: #1a2a6c;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        
+        .ledger-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .ledger-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .withdrawal-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border-radius: 8px;
+        }
+        
+        .withdrawal-input {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .withdrawal-input label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .withdrawal-input input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .add-withdrawal-btn {
+            background: linear-gradient(to right, #b21f1f, #fdbb2d);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            align-self: flex-end;
+        }
+        
+        .add-withdrawal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .double-balance {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .download-btn {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .investment-options {
+                flex-direction: column;
+            }
+            
+            .option {
+                margin: 10px 0;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .calculator-inputs {
+                flex-direction: column;
+            }
+            
+            .popup-title {
+                font-size: 2.2rem;
+            }
+            
+            .popup-subtitle {
+                font-size: 1.4rem;
+            }
+            
+            .popup-message {
+                font-size: 1.1rem;
+            }
+            
+            .popup-buttons {
+                flex-direction: column;
+            }
+            
+            .registration-form {
+                flex-direction: column;
+            }
+            
+            .withdrawal-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- पॉपअप ओवरले -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup-content">
+            <h1 class="popup-title">कमिंग सून</h1>
+            <div class="popup-subtitle">प्रोजेक्ट सुदर्शन</div>
+            <div class="popup-message">
+                65 दिन में पैसा डबल करने का अनोखा अवसर!<br>
+                फॉरेक्स ट्रेडिंग में निवेश कर शुरुआत करें।
+            </div>
+            <div class="popup-buttons">
+                <button class="invest-now-btn" id="popupInvestBtn">आज ही निवेश करें</button>
+                <button class="close-popup" id="closePopup">अभी जानें</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>💰 65 दिन में पैसे डबल करने का प्रोजेक्ट</h1>
+            <p>(सिर्फ़ एक बार निवेश पर आधारित)</p>
+            <div class="forex-badge">फॉरेक्स ट्रेडिंग में निवेश</div>
+            <div class="trading-badge">व्यावसायिक ट्रेडिंग</div>
+        </header>
+        
+        <div class="content">
+            <!-- नया रजिस्ट्रेशन सेक्शन -->
+            <section class="registration-section">
+                <h2>📝 नया रजिस्ट्रेशन</h2>
+                <form id="registrationForm" class="registration-form">
+                    <div class="form-group">
+                        <label for="name">नाम</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="state">राज्य</label>
+                        <select id="state" required onchange="updateDistricts()">
+                            <option value="">राज्य चुनें</option>
+                            <!-- राज्य यहाँ जावास्क्रिप्ट से भरें जाएंगे -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="district">जिला</label>
+                        <select id="district" required>
+                            <option value="">पहले राज्य चुनें</option>
+                            <!-- जिले यहाँ जावास्क्रिप्ट से भरें जाएंगे -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">जमा मूलधन ($)</label>
+                        <input type="number" id="amount" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date">दिनांक</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </form>
+                
+                <button class="register-btn" id="registerBtn">रजिस्टर करें</button>
+                
+                <div class="registrations-list">
+                    <h3>रजिस्ट्रेशन सूची</h3>
+                    <table class="registration-table" id="registrationTable">
+                        <thead>
+                            <tr>
+                                <th>क्रमांक</th>
+                                <th>नाम</th>
+                                <th>यूनिक आईडी</th>
+                                <th>जिला</th>
+                                <th>राज्य</th>
+                                <th>जमा मूलधन</th>
+                                <th>दिनांक</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrationTableBody">
+                            <!-- यहाँ रजिस्ट्रेशन डेटा जोड़ा जाएगा -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="registration-details" id="registrationDetails">
+                        <h3>रजिस्ट्रेशन विवरण</h3>
+                        <div class="detail-item">
+                            <span class="detail-label">क्रमांक:</span>
+                            <span class="detail-value" id="detailSerial">1</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">नाम:</span>
+                            <span class="detail-value" id="detailName">अमित कुमार</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">यूनिक आईडी:</span>
+                            <span class="detail-value" id="detailUniqueId">SUDARSHAN1</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">जिला:</span>
+                            <span class="detail-value" id="detailDistrict">दिल्ली</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">राज्य:</span>
+                            <span class="detail-value" id="detailState">दिल्ली</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">जमा मूलधन:</span>
+                            <span class="detail-value" id="detailAmount">$50</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">दिनांक:</span>
+                            <span class="detail-value" id="detailDate">2023-10-15</span>
+                        </div>
+                        
+                        <!-- अकाउंट विवरण सेक्शन -->
+                        <div class="account-section">
+                            <h4>अकाउंट विवरण</h4>
+                            <table class="account-table">
+                                <thead>
+                                    <tr>
+                                        <th>विवरण</th>
+                                        <th>डेबिट</th>
+                                        <th>क्रेडिट</th>
+                                        <th>बैलेंस</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="accountTableBody">
+                                    <!-- अकाउंट डेटा यहाँ जोड़ा जाएगा -->
+                                </tbody>
+                            </table>
+                            
+                            <div class="date-info">
+                                <h4>महत्वपूर्ण तिथियाँ</h4>
+                                <div class="date-item">
+                                    <span>लास्ट डेट:</span>
+                                    <span id="lastDate">15-12-2023</span>
+                                </div>
+                                <div class="date-item">
+                                    <span>विड्रॉल करने की डेट (15 दिन):</span>
+                                    <span id="withdrawalDate">30-10-2023</span>
+                                </div>
+                                <div class="date-item">
+                                    <span>लास्ट डेट (2 महीने):</span>
+                                    <span id="finalDate">15-12-2023</span>
+                                </div>
+                                <div class="date-item">
+                                    <span>निवेश का डबल:</span>
+                                    <span id="doubleAmount">$100</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- लेजर सेक्शन -->
+                        <div class="ledger-section">
+                            <h4>लेजर (खाता बही)</h4>
+                            
+                            <div class="double-balance">
+                                डबल बैलेंस: <span id="doubleBalanceAmount">$100</span>
+                            </div>
+                            
+                            <div class="withdrawal-form">
+                                <div class="withdrawal-input">
+                                    <label for="withdrawalAmount">विड्रॉल राशि ($)</label>
+                                    <input type="number" id="withdrawalAmount" min="1">
+                                </div>
+                                <div class="withdrawal-input">
+                                    <label for="withdrawalDateInput">विड्रॉल दिनांक</label>
+                                    <input type="date" id="withdrawalDateInput">
+                                </div>
+                                <button class="add-withdrawal-btn" id="addWithdrawalBtn">विड्रॉल जोड़ें</button>
+                            </div>
+                            
+                            <button class="download-btn" id="downloadLedgerBtn">लेजर एक्सेल डाउनलोड करें</button>
+                            
+                            <table class="ledger-table">
+                                <thead>
+                                    <tr>
+                                        <th>दिनांक</th>
+                                        <th>विवरण</th>
+                                        <th>डेबिट (विड्रॉल)</th>
+                                        <th>क्रेडिट (जमा)</th>
+                                        <th>बैलेंस</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledgerTableBody">
+                                    <!-- लेजर डेटा यहाँ जोड़ा जाएगा -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="intro">
+                <h2>🎯 उद्देश्य</h2>
+                <p>आपका निवेश सिर्फ 65 दिनों में 2 गुना (डबल) हो जाएगा। यह एक वास्तविक फॉरेक्स ट्रेडिंग आधारित प्रोजेक्ट है जो पूरी पारदर्शिता से चलाया जा रहा है।</p>
+            </section>
+            
+            <div class="highlight">
+                <h3>🗓️ समय अवधि</h3>
+                <p>कुल 65 दिन (लगभग 9 सप्ताह + 2 दिन)</p>
+            </div>
+            
+            <section class="investment">
+                <h2>💵 निवेश विकल्प</h2>
+                <p>फॉरेक्स ट्रेडिंग में निवेश कर शुरुआत करें –</p>
+                
+                <div class="investment-options">
+                    <div class="option" data-amount="50">
+                        <h3>1️⃣ पहला विकल्प</h3>
+                        <div class="amount">$50 निवेश</div>
+                        <p>65 दिन के बाद <strong>$100 रिटर्न</strong></p>
+                        <button class="invest-btn">फॉरेक्स में निवेश करें</button>
+                    </div>
+                    
+                    <div class="option" data-amount="105">
+                        <h3>2️⃣ दूसरा विकल्प</h3>
+                        <div class="amount">$105 निवेश</div>
+                        <p>65 दिन के बाद <strong>$210 रिटर्न</strong></p>
+                        <button class="invest-btn">फॉरेक्स में निवेश करें</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- कैंडलस्टिक चार्ट सेक्शन -->
+            <div class="chart-container">
+                <h2 class="chart-title">लाइव फॉरेक्स ट्रेडिंग चार्ट</h2>
+                <canvas id="tradingChart" height="300"></canvas>
+            </div>
+            
+            <section class="calculator">
+                <h2>🧮 निवेश कैलकुलेटर</h2>
+                <p>अपने फॉरेक्स निवेश की संभावित वृद्धि की गणना करें:</p>
+                
+                <div class="calculator-inputs">
+                    <div class="input-group">
+                        <label for="investmentAmount">निवेश राशि ($)</label>
+                        <input type="number" id="investmentAmount" min="1" value="50">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="investmentDays">दिनों की संख्या</label>
+                        <input type="number" id="investmentDays" min="1" max="65" value="65">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="growthRate">दैनिक वृद्धि दर (%)</label>
+                        <input type="number" id="growthRate" min="0.1" max="5" step="0.001" value="1.072">
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculateBtn">गणना करें</button>
+                
+                <div class="results" id="results">
+                    <h3>आपके फॉरेक्स निवेश का परिणाम:</h3>
+                    
+                    <div class="result-item">
+                        <span>प्रारंभिक निवेश:</span>
+                        <span class="result-value" id="initialAmount">$50</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>अंतिम राशि:</span>
+                        <span class="result-value" id="finalAmount">$100</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>कुल लाभ:</span>
+                        <span class="result-value" id="totalProfit">$50</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>लाभ प्रतिशत:</span>
+                        <span class="result-value" id="profitPercentage">100%</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>प्रति दिन औसत लाभ:</span>
+                        <span class="result-value" id="dailyProfit">$0.77</span>
+                    </div>
+                    
+                    <button class="invest-now-btn" style="margin-top: 20px; width: auto;">फॉरेक्स में निवेश कर शुरुआत करें</button>
+                </div>
+            </section>
+            
+            <section class="growth">
+                <h2>📈 ग्रोथ रेट</h2>
+                <p><strong>प्रति दिन वृद्धि:</strong> लगभग 1.072% प्रति दिन</p>
+                <p><strong>प्रति सप्ताह औसत रिटर्न:</strong> लगभग 7.75% प्रति सप्ताह</p>
+                <p>👉 इस दर से 65 दिन में कुल रिटर्न लगभग 100% तक पहुँच जाता है।</p>
+            </section>
+            
+            <div class="future-project">
+                <h2>🚀 भविष्य की योजना</h2>
+                <div class="coming-soon">कमिंग सून</div>
+                <p>प्रोजेक्ट सुदर्शन - एक और अनोखा अवसर जल्द ही आपके लिए!</p>
+            </div>
+            
+            <div class="disclaimer">
+                <h3>⚠️ अस्वीकरण</h3>
+                <p>फॉरेक्स ट्रेडिंग में जोखिम शामिल होता है। पिछला प्रदर्शन भविष्य के परिणामों का संकेत नहीं है। निवेश करने से पहले अपने वित्तीय सलाहकार से परामर्श करें।</p>
+            </div>
+            
+            <section class="contact-section">
+                <h2>📞 संपर्क करें</h2>
+                <div class="contact-info">
+                    <p>डॉ. गोविंद सिंह चंद्रावत</p>
+                    <p>फोन / व्हाट्सऐप नंबर: <strong>8269525270</strong></p>
+                </div>
+                <button class="invest-now-btn" style="margin: 20px auto;">फॉरेक्स में निवेश करें</button>
+                <p><strong>प्रोजेक्ट सुदर्शन</strong></p>
+            </section>
+        </div>
+        
+        <footer>
+            <p>© 2023 प्रोजेक्ट सुदर्शन - सभी अधिकार सुरक्षित</p>
+        </footer>
+    </div>
+
+    <script>
+        // राज्य और जिले का डेटा
+        const stateDistrictData = {
+            "उत्तर प्रदेश": ["लखनऊ", "कानपुर", "वाराणसी", "आगरा", "मेरठ", "गाजियाबाद", "प्रयागराज", "बरेली", "अलीगढ़", "मुरादाबाद", "सहारनपुर", "गोरखपुर", "फिरोजाबाद", "झाँसी", "मथुरा"],
+            "महाराष्ट्र": ["मुंबई", "पुणे", "नागपुर", "ठाणे", "नासिक", "औरंगाबाद", "सोलापुर", "कोल्हापुर", "अमरावती", "चंद्रपुर", "जालना", "लातूर", "अहमदनगर", "धुले"],
+            "बिहार": ["पटना", "गया", "भागलपुर", "मुजफ्फरपुर", "पूर्णिया", "दरभंगा", "अररिया", "कटिहार", "मुंगेर", "चपरा", "मोतिहारी", "सीवान", "बेगूसराय", "समस्तीपुर"],
+            "पश्चिम बंगाल": ["कोलकाता", "हावड़ा", "दुर्गापुर", "आसनसोल", "सिलीगुड़ी", "मालदा", "बर्धमान", "मेदिनीपुर", "बहरामपुर", "बालुरघाट", "जलपाईगुड़ी", "कूचबिहार"],
+            "मध्य प्रदेश": ["इंदौर", "भोपाल", "जबलपुर", "ग्वालियर", "उज्जैन", "सागर", "रीवा", "सतना", "मुरैना", "सीहोर", "देवास", "रतलाम", "खंडवा"],
+            "राजस्थान": ["जयपुर", "जोधपुर", "कोटा", "बीकानेर", "अजमेर", "उदयपुर", "भरतपुर", "अलवर", "सीकर", "झुंझुनू", "पाली", "गंगानगर", "हनुमानगढ़"],
+            "कर्नाटक": ["बेंगलुरु", "मैसूर", "हुबली", "मैंगलोर", "बेलगाम", "विजयपुरा", "शिवमोग्गा", "तुमकुर", "रायचूर", "बीदर", "हासन", "उडुपी", "चिकमगलूर"],
+            "गुजरात": ["अहमदाबाद", "सूरत", "वडोदरा", "राजकोट", "भावनगर", "जामनगर", "जूनागढ़", "गांधीनगर", "आणंद", "मोरबी", "महेसाणा", "सुरेंद्रनगर", "वलसाड"],
+            "तमिल नाडु": ["चेन्नई", "कोयंबटूर", "मदुरै", "तिरुचिरापल्ली", "सलेम", "तिरुप्पुर", "इरोड", "वेल्लोर", "तूतीकोरिन", "डिंडीगुल", "थंजावुर", "होसुर"],
+            "आंध्र प्रदेश": ["विशाखापत्तनम", "विजयवाड़ा", "गुंटूर", "नेल्लोर", "कुरनूल", "काकीनाडा", "कडपा", "राजमुंदरी", "तिरुपति", "एलुरु", "अनंतपुर", "चित्तूर"],
+            "तेलंगाना": ["हैदराबाद", "वारंगल", "निजामाबाद", "खम्मम", "करीमनगर", "रामागुंडम", "महबूबनगर", "आदिलाबाद", "नलगोंडा", "सिद्दीपेट", "सूर्यापेट", "जगित्याल"],
+            "केरल": ["तिरुवनंतपुरम", "कोच्चि", "कोझिकोड", "कोल्लम", "थ्रिस्सूर", "कन्नूर", "अलाप्पुझा", "कोट्टायम", "पलक्कड़", "मलप्पुरम", "मनंतवाडी", "पठानमथिट्टा"],
+            "ओडिशा": ["भुवनेश्वर", "कटक", "राउरकेला", "बरहामपुर", "सम्बलपुर", "पुरी", "बालासोर", "बारीपदा", "झारसुगुड़ा", "अंगुल", "केन्द्रापड़ा", "मयूरभंज"],
+            "झारखंड": ["रांची", "जमशेदपुर", "धनबाद", "बोकारो", "देवघर", "हजारीबाग", "गिरिडीह", "रामगढ़", "चाईबासा", "गुमला", "लोहरदगा", "सिमडेगा"],
+            "असम": ["गुवाहाटी", "सिलचर", "डिब्रूगढ़", "जोरहाट", "नगांव", "तिनसुकिया", "बोंगाईगांव", "गोलाघाट", "बरपेटा", "धुबरी", "उत्तर लखीमपुर", "करीमगंज"],
+            "पंजाब": ["लुधियाना", "अमृतसर", "जालंधर", "पटियाला", "बठिंडा", "होशियारपुर", "मोहाली", "मलेरकोटला", "फगवाड़ा", "मुक्तसर", "फाजिल्का", "संगरूर"],
+            "हरियाणा": ["फरीदाबाद", "गुरुग्राम", "पानीपत", "अंबाला", "यमुनानगर", "करनाल", "सोनीपत", "हिसार", "रोहतक", "झज्जर", "सिरसा", "भिवानी"],
+            "दिल्ली": ["दिल्ली"],
+            "जम्मू और कश्मीर": ["श्रीनगर", "जम्मू", "अनंतनाग", "बारामूला", "पुलवामा", "कुपवाड़ा", "बडगाम", "गांदरबल", "राजौरी", "कठुआ", "उधमपुर", "डोडा"],
+            "उत्तराखंड": ["देहरादून", "हरिद्वार", "रुड़की", "हल्द्वानी", "ऋषिकेश", "काशीपुर", "रुद्रपुर", "कोटद्वार", "रामनगर", "पिथौरागढ़", "अल्मोड़ा", "चमोली"]
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // पॉपअप और आतिशबाजी
+            const popupOverlay = document.getElementById('popupOverlay');
+            const closePopup = document.getElementById('closePopup');
+            const popupInvestBtn = document.getElementById('popupInvestBtn');
+            
+            // पेज लोड होते ही पॉपअप दिखाएं
+            setTimeout(() => {
+                popupOverlay.style.display = 'flex';
+                createFireworks();
+            }, 500);
+            
+            // पॉपअप बंद करें
+            closePopup.addEventListener('click', function() {
+                popupOverlay.style.display = 'none';
+            });
+            
+            // पॉपअप में निवेश बटन
+            popupInvestBtn.addEventListener('click', function() {
+                alert('फॉरेक्स ट्रेडिंग में निवेश प्रक्रिया शुरू करने के लिए कृपया 8269525270 पर व्हाट्सएप करें!');
+                popupOverlay.style.display = 'none';
+            });
+            
+            // सभी निवेश बटन
+            const investButtons = document.querySelectorAll('.invest-btn, .invest-now-btn');
+            investButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('फॉरेक्स ट्रेडिंग में निवेश प्रक्रिया शुरू करने के लिए कृपया 8269525270 पर व्हाट्सएप करें!');
+                });
+            });
+            
+            // निवेश विकल्प चयन
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    const amount = this.getAttribute('data-amount');
+                    document.getElementById('investmentAmount').value = amount;
+                    calculateInvestment();
+                });
+            });
+            
+            // कैलकुलेटर
+            const calculateBtn = document.getElementById('calculateBtn');
+            calculateBtn.addEventListener('click', calculateInvestment);
+            
+            function calculateInvestment() {
+                const amount = parseFloat(document.getElementById('investmentAmount').value);
+                const days = parseInt(document.getElementById('investmentDays').value);
+                const growthRate = parseFloat(document.getElementById('growthRate').value) / 100;
+                
+                const finalAmount = amount * Math.pow(1 + growthRate, days);
+                const totalProfit = finalAmount - amount;
+                const profitPercentage = (totalProfit / amount) * 100;
+                const dailyProfit = totalProfit / days;
+                
+                document.getElementById('initialAmount').textContent = '$' + amount.toFixed(2);
+                document.getElementById('finalAmount').textContent = '$' + finalAmount.toFixed(2);
+                document.getElementById('totalProfit').textContent = '$' + totalProfit.toFixed(2);
+                document.getElementById('profitPercentage').textContent = profitPercentage.toFixed(2) + '%';
+                document.getElementById('dailyProfit').textContent = '$' + dailyProfit.toFixed(2);
+                
+                document.getElementById('results').style.display = 'block';
+                
+                // चार्ट अपडेट करें
+                updateChart(amount, days, growthRate);
+            }
+            
+            // चार्ट बनाएं
+            const ctx = document.getElementById('tradingChart').getContext('2d');
+            let tradingChart;
+            
+            function updateChart(initialAmount, days, growthRate) {
+                if (tradingChart) {
+                    tradingChart.destroy();
+                }
+                
+                const labels = [];
+                const data = [];
+                
+                for (let i = 0; i <= days; i++) {
+                    labels.push(`दिन ${i}`);
+                    data.push(initialAmount * Math.pow(1 + growthRate, i));
+                }
+                
+                tradingChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'निवेश वृद्धि',
+                            data: data,
+                            borderColor: '#00b09b',
+                            backgroundColor: 'rgba(0, 176, 155, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: 'white'
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: 'white',
+                                    maxTicksLimit: 10
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    color: 'white'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // आतिशबाजी फंक्शन
+            function createFireworks() {
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+                
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const firework = document.createElement('div');
+                        firework.className = 'firework';
+                        firework.style.left = Math.random() * 100 + 'vw';
+                        firework.style.top = Math.random() * 100 + 'vh';
+                        firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                        document.body.appendChild(firework);
+                        
+                        const tx = (Math.random() - 0.5) * 200;
+                        const ty = (Math.random() - 0.5) * 200;
+                        
+                        firework.style.setProperty('--tx', tx + 'px');
+                        firework.style.setProperty('--ty', ty + 'px');
+                        
+                        firework.style.animation = `explode 1s forwards`;
+                        
+                        setTimeout(() => {
+                            firework.remove();
+                        }, 1000);
+                    }, i * 100);
+                }
+            }
+            
+            // डिफ़ॉल्ट गणना
+            calculateInvestment();
+            
+            // राज्य और जिले का डेटा भरें
+            populateStates();
+            
+            // रजिस्ट्रेशन सिस्टम
+            const registrationForm = document.getElementById('registrationForm');
+            const registerBtn = document.getElementById('registerBtn');
+            const registrationTableBody = document.getElementById('registrationTableBody');
+            const registrationDetails = document.getElementById('registrationDetails');
+            const accountTableBody = document.getElementById('accountTableBody');
+            const ledgerTableBody = document.getElementById('ledgerTableBody');
+            const addWithdrawalBtn = document.getElementById('addWithdrawalBtn');
+            const downloadLedgerBtn = document.getElementById('downloadLedgerBtn');
+            
+            let registrations = [];
+            let nextId = 1;
+            let currentLedger = [];
+            let currentRegistration = null;
+            
+            // राज्य ड्रॉपडाउन भरें
+            function populateStates() {
+                const stateSelect = document.getElementById('state');
+                stateSelect.innerHTML = '<option value="">राज्य चुनें</option>';
+                
+                Object.keys(stateDistrictData).forEach(state => {
+                    const option = document.createElement('option');
+                    option.value = state;
+                    option.textContent = state;
+                    stateSelect.appendChild(option);
+                });
+            }
+            
+            // जिले अपडेट करें
+            window.updateDistricts = function() {
+                const stateSelect = document.getElementById('state');
+                const districtSelect = document.getElementById('district');
+                const selectedState = stateSelect.value;
+                
+                districtSelect.innerHTML = '<option value="">जिला चुनें</option>';
+                
+                if (selectedState && stateDistrictData[selectedState]) {
+                    stateDistrictData[selectedState].forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district;
+                        option.textContent = district;
+                        districtSelect.appendChild(option);
+                    });
+                }
+            };
+            
+            // फॉर्म जमा करें
+            registerBtn.addEventListener('click', function() {
+                const name = document.getElementById('name').value;
+                const state = document.getElementById('state').value;
+                const district = document.getElementById('district').value;
+                const amount = document.getElementById('amount').value;
+                const date = document.getElementById('date').value;
+                
+                if (!name || !state || !district || !amount || !date) {
+                    alert('कृपया सभी फ़ील्ड भरें');
+                    return;
+                }
+                
+                // यूनिक आईडी जनरेट करें
+                const uniqueId = `SUDARSHAN${nextId}`;
+                
+                // नया रजिस्ट्रेशन बनाएं
+                const registration = {
+                    serial: nextId,
+                    name: name,
+                    uniqueId: uniqueId,
+                    district: district,
+                    state: state,
+                    amount: amount,
+                    date: date
+                };
+                
+                registrations.push(registration);
+                nextId++;
+                
+                // टेबल अपडेट करें
+                updateRegistrationTable();
+                
+                // फॉर्म रीसेट करें
+                registrationForm.reset();
+                
+                // राज्य और जिले रीसेट करें
+                populateStates();
+            });
+            
+            // रजिस्ट्रेशन टेबल अपडेट करें
+            function updateRegistrationTable() {
+                registrationTableBody.innerHTML = '';
+                
+                registrations.forEach(registration => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${registration.serial}</td>
+                        <td>${registration.name}</td>
+                        <td>${registration.uniqueId}</td>
+                        <td>${registration.district}</td>
+                        <td>${registration.state}</td>
+                        <td>$${registration.amount}</td>
+                        <td>${registration.date}</td>
+                    `;
+                    
+                    // क्लिक पर विवरण दिखाएं
+                    row.addEventListener('click', function() {
+                        showRegistrationDetails(registration);
+                    });
+                    
+                    registrationTableBody.appendChild(row);
+                });
+            }
+            
+            // रजिस्ट्रेशन विवरण दिखाएं
+            function showRegistrationDetails(registration) {
+                currentRegistration = registration;
+                
+                document.getElementById('detailSerial').textContent = registration.serial;
+                document.getElementById('detailName').textContent = registration.name;
+                document.getElementById('detailUniqueId').textContent = registration.uniqueId;
+                document.getElementById('detailDistrict').textContent = registration.district;
+                document.getElementById('detailState').textContent = registration.state;
+                document.getElementById('detailAmount').textContent = `$${registration.amount}`;
+                document.getElementById('detailDate').textContent = registration.date;
+                
+                // अकाउंट विवरण अपडेट करें
+                updateAccountDetails(registration);
+                
+                // लेजर अपडेट करें
+                updateLedger(registration);
+                
+                registrationDetails.style.display = 'block';
+            }
+            
+            // अकाउंट विवरण अपडेट करें
+            function updateAccountDetails(registration) {
+                const amount = parseFloat(registration.amount);
+                const doubleAmount = amount * 2;
+                
+                // तिथियाँ कैलकुलेट करें
+                const registrationDate = new Date(registration.date);
+                const withdrawalDate = new Date(registrationDate);
+                withdrawalDate.setDate(withdrawalDate.getDate() + 15);
+                
+                const finalDate = new Date(registrationDate);
+                finalDate.setMonth(finalDate.getMonth() + 2);
+                
+                // तिथियाँ फॉर्मेट करें
+                const formatDate = (date) => {
+                    return `${date.getDate().toString().padStart(2, '0')}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getFullYear()}`;
+                };
+                
+                // तिथियाँ सेट करें
+                document.getElementById('lastDate').textContent = formatDate(finalDate);
+                document.getElementById('withdrawalDate').textContent = formatDate(withdrawalDate);
+                document.getElementById('finalDate').textContent = formatDate(finalDate);
+                document.getElementById('doubleAmount').textContent = `$${doubleAmount}`;
+                
+                // अकाउंट टेबल अपडेट करें
+                accountTableBody.innerHTML = '';
+                
+                // डेबिट/क्रेडिट डेटा जनरेट करें
+                const transactions = [
+                    { description: 'प्रारंभिक निवेश', debit: '', credit: `$${amount}`, balance: `$${amount}` },
+                    { description: 'पहले सप्ताह का लाभ', debit: '', credit: '$3.87', balance: `$${(amount + 3.87).toFixed(2)}` },
+                    { description: 'दूसरे सप्ताह का लाभ', debit: '', credit: '$4.15', balance: `$${(amount + 3.87 + 4.15).toFixed(2)}` },
+                    { description: 'तीसरे सप्ताह का लाभ', debit: '', credit: '$4.45', balance: `$${(amount + 3.87 + 4.15 + 4.45).toFixed(2)}` },
+                    { description: 'विड्रॉल शुल्क', debit: '$2.00', credit: '', balance: `$${(amount + 3.87 + 4.15 + 4.45 - 2.00).toFixed(2)}` }
+                ];
+                
+                transactions.forEach(transaction => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${transaction.description}</td>
+                        <td class="${transaction.debit ? 'negative' : ''}">${transaction.debit}</td>
+                        <td class="${transaction.credit ? 'positive' : ''}">${transaction.credit}</td>
+                        <td>${transaction.balance}</td>
+                    `;
+                    accountTableBody.appendChild(row);
+                });
+            }
+            
+            // लेजर अपडेट करें
+            function updateLedger(registration) {
+                const amount = parseFloat(registration.amount);
+                const doubleAmount = amount * 2;
+                
+                // डबल बैलेंस सेट करें
+                document.getElementById('doubleBalanceAmount').textContent = `$${doubleAmount}`;
+                
+                // लेजर टेबल अपडेट करें
+                ledgerTableBody.innerHTML = '';
+                
+                // लेजर डेटा जनरेट करें
+                const ledgerData = [
+                    { date: registration.date, description: 'प्रारंभिक निवेश', debit: '', credit: `$${amount}`, balance: `$${amount}` },
+                    { date: '2023-10-20', description: 'साप्ताहिक लाभ', debit: '', credit: '$3.87', balance: `$${(amount + 3.87).toFixed(2)}` },
+                    { date: '2023-10-27', description: 'साप्ताहिक लाभ', debit: '', credit: '$4.15', balance: `$${(amount + 3.87 + 4.15).toFixed(2)}` },
+                    { date: '2023-11-03', description: 'विड्रॉल', debit: '$10.00', credit: '', balance: `$${(amount + 3.87 + 4.15 - 10.00).toFixed(2)}` },
+                    { date: '2023-11-10', description: 'साप्ताहिक लाभ', debit: '', credit: '$4.45', balance: `$${(amount + 3.87 + 4.15 - 10.00 + 4.45).toFixed(2)}` }
+                ];
+                
+                currentLedger = ledgerData;
+                
+                ledgerData.forEach(entry => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${entry.date}</td>
+                        <td>${entry.description}</td>
+                        <td class="${entry.debit ? 'negative' : ''}">${entry.debit}</td>
+                        <td class="${entry.credit ? 'positive' : ''}">${entry.credit}</td>
+                        <td>${entry.balance}</td>
+                    `;
+                    ledgerTableBody.appendChild(row);
+                });
+            }
+            
+            // विड्रॉल जोड़ें
+            addWithdrawalBtn.addEventListener('click', function() {
+                const withdrawalAmount = document.getElementById('withdrawalAmount').value;
+                const withdrawalDate = document.getElementById('withdrawalDateInput').value;
+                
+                if (!withdrawalAmount || !withdrawalDate) {
+                    alert('कृपया विड्रॉल राशि और दिनांक भरें');
+                    return;
+                }
+                
+                // नया विड्रॉल जोड़ें
+                const lastBalance = currentLedger.length > 0 ? 
+                    parseFloat(currentLedger[currentLedger.length - 1].balance.replace('$', '')) : 0;
+                
+                const newBalance = lastBalance - parseFloat(withdrawalAmount);
+                
+                const newEntry = {
+                    date: withdrawalDate,
+                    description: 'नया विड्रॉल',
+                    debit: `$${withdrawalAmount}`,
+                    credit: '',
+                    balance: `$${newBalance.toFixed(2)}`
+                };
+                
+                currentLedger.push(newEntry);
+                
+                // लेजर टेबल अपडेट करें
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${newEntry.date}</td>
+                    <td>${newEntry.description}</td>
+                    <td class="negative">${newEntry.debit}</td>
+                    <td>${newEntry.credit}</td>
+                    <td>${newEntry.balance}</td>
+                `;
+                ledgerTableBody.appendChild(row);
+                
+                // फॉर्म रीसेट करें
+                document.getElementById('withdrawalAmount').value = '';
+                document.getElementById('withdrawalDateInput').value = '';
+            });
+            
+            // एक्सेल डाउनलोड करें
+            downloadLedgerBtn.addEventListener('click', function() {
+                if (!currentRegistration) {
+                    alert('कृपया पहले एक रजिस्ट्रेशन चुनें');
+                    return;
+                }
+                
+                // एक्सेल डेटा तैयार करें
+                const excelData = [];
+                
+                // हेडर जोड़ें
+                excelData.push(['प्रोजेक्ट सुदर्शन - लेजर रिपोर्ट']);
+                excelData.push([]);
+                excelData.push(['रजिस्ट्रेशन विवरण']);
+                excelData.push(['नाम', currentRegistration.name]);
+                excelData.push(['यूनिक आईडी', currentRegistration.uniqueId]);
+                excelData.push(['जिला', currentRegistration.district]);
+                excelData.push(['राज्य', currentRegistration.state]);
+                excelData.push(['जमा मूलधन', `$${currentRegistration.amount}`]);
+                excelData.push(['दिनांक', currentRegistration.date]);
+                excelData.push([]);
+                excelData.push(['लेजर विवरण']);
+                excelData.push(['दिनांक', 'विवरण', 'डेबिट (विड्रॉल)', 'क्रेडिट (जमा)', 'बैलेंस']);
+                
+                // लेजर डेटा जोड़ें
+                currentLedger.forEach(entry => {
+                    excelData.push([
+                        entry.date,
+                        entry.description,
+                        entry.debit,
+                        entry.credit,
+                        entry.balance
+                    ]);
+                });
+                
+                // वर्कबुक बनाएं
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(excelData);
+                
+                // कॉलम चौड़ाई सेट करें
+                const colWidths = [
+                    { wch: 12 }, // दिनांक
+                    { wch: 25 }, // विवरण
+                    { wch: 15 }, // डेबिट
+                    { wch: 15 }, // क्रेडिट
+                    { wch: 15 }  // बैलेंस
+                ];
+                ws['!cols'] = colWidths;
+                
+                // वर्कबुक में शीट जोड़ें
+                XLSX.utils.book_append_sheet(wb, ws, 'लेजर रिपोर्ट');
+                
+                // एक्सेल फाइल डाउनलोड करें
+                const fileName = `सुदर्शन_लेजर_${currentRegistration.uniqueId}_${new Date().toISOString().split('T')[0]}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+                
+                alert('लेजर रिपोर्ट सफलतापूर्वक डाउनलोड हो गई!');
+            });
+            
+            // आज की डेट सेट करें
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('withdrawalDateInput').valueAsDate = new Date();
+        });
+    </script>
+</body>
+</html>
